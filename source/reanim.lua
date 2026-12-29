@@ -6591,12 +6591,13 @@ function HatReanimator.Start()
 			return
 		end
 		AvatarEditorService:BustAvatarFetchCache()
-		pcall(replicatesignal, Humanoid.ServerBreakJoints)
-		Humanoid.EvaluateStateMachine = true
-		Humanoid.BreakJointsOnDeath = true
-		Humanoid.Health = 0
-		Humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, true)
-		Humanoid:ChangeState(Enum.HumanoidStateType.Dead)
+		if replicatesignal then
+			pcall(replicatesignal, Humanoid.ServerBreakJoints)
+		else
+			Humanoid.Health = 0
+			Humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, true)
+			Humanoid:ChangeState(Enum.HumanoidStateType.Dead)
+		end
 		readystate = 3
 		HatReanimator.Status.ReanimState = "Reanimate State: 3"
 		IsRespawning = false
