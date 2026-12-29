@@ -1,4 +1,4 @@
--- update force 2
+--!optimize 2
 
 cloneref = cloneref or function(o) return o end
 
@@ -9,7 +9,6 @@ local StarterGui = cloneref(game:GetService("StarterGui"))
 local HttpService = cloneref(game:GetService("HttpService"))
 local TextService = cloneref(game:GetService("TextService"))
 local TweenService = cloneref(game:GetService("TweenService"))
-local TextChatService = cloneref(game:GetService("TextChatService"))
 local UserInputService = cloneref(game:GetService("UserInputService"))
 
 local Player = Players.LocalPlayer
@@ -18,27 +17,6 @@ local modules = {}
 local function AddModule(m)
 	table.insert(modules, m)
 end
-
--- best to start with this!
-AddModule(function()
-	local m = {}
-	m.ModuleType = "MOVESET"
-	m.Name = "Nothing"
-	m.Description = "no anims? no problem\nJust a blank moveset I guess..."
-	m.Assets = {}
-
-	m.Config = function(parent: GuiBase2d)
-	end
-
-	m.Init = function(figure: Model)
-	end
-	m.Update = function(dt: number, figure: Model)
-		local t = os.clock()
-	end
-	m.Destroy = function(figure: Model?)
-	end
-	return m
-end)
 
 AddModule(function()
 	local m = {}
@@ -575,16 +553,13 @@ AddModule(function()
 		animTable[name].connections = {}
 		for idx, anim in fileList do
 			animTable[name][idx] = {}
-			animTable[name][idx].anim = Instance.new("Animation")
+			animTable[name][idx].anim = Instance.new("Animation", hum)
 			animTable[name][idx].anim.Name = name
 			animTable[name][idx].anim.AnimationId = anim.id
 			animTable[name][idx].weight = anim.weight
 			animTable[name].count = animTable[name].count + 1
 			animTable[name].totalWeight = animTable[name].totalWeight + anim.weight
 		end
-	end
-	for name,_ in animNames do 
-		configureAnimationSet(name)
 	end
 	local function stopAllAnimations()
 		local oldAnim = currentAnim
@@ -706,6 +681,10 @@ AddModule(function()
 		hum.AutoRotate = true
 		hum:ChangeState(Enum.HumanoidStateType.Freefall)
 		resetAnimate()
+		animTable = {}
+		for name,_ in animNames do 
+			configureAnimationSet(name)
+		end
 		playAnimation("fall", 0.3, hum)
 		sndpoint = Instance.new("Attachment")
 		sndpoint.Name = "rbxcharactersounds"
@@ -1585,6 +1564,17 @@ AddModule(function()
 		ContextActions:UnbindAction("Uhhhhhh_VRWaveR")
 		ContextActions:UnbindAction("Uhhhhhh_VRCrouch")
 		ContextActions:UnbindAction("Uhhhhhh_VRRun")
+		if root and torso then
+			local rj = root:FindFirstChild("RootJoint")
+			local nj = torso:FindFirstChild("Neck")
+			local rsj = torso:FindFirstChild("Right Shoulder")
+			local lsj = torso:FindFirstChild("Left Shoulder")
+			local rhj = torso:FindFirstChild("Right Hip")
+			local lhj = torso:FindFirstChild("Left Hip")
+			if rj and nj and rsj and lsj and rhj and lhj then
+				rj.Enabled, nj.Enabled, rsj.Enabled, lsj.Enabled, rhj.Enabled, lhj.Enabled = true, true, true, true, true, true
+			end
+		end
 	end
 	return m
 end)
